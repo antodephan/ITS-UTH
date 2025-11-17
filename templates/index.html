@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <title> Hệ thống Giao thông thông minh</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      margin: 0;
+      padding: 20px;
+      background-color: #1e1e2f;
+      color: #f0f0f0;
+      min-height: 100vh;
+    }
+
+    h2 {
+      text-align: center;
+      font-size: 2.4em;
+      margin-bottom: 30px;
+      color: #ffffff;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+    }
+
+    .toolbar, .container {
+      background-color: #2c2f3a;
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+    }
+
+    .toolbar-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 15px;
+      margin-bottom: 15px;
+      align-items: center;
+    }
+
+    .toolbar-label {
+      font-weight: 600;
+      min-width: 100px;
+      font-size: 14px;
+      color: #f5f6fa;
+    }
+
+    input[type="file"], button {
+      padding: 10px 16px;
+      border: none;
+      border-radius: 6px;
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    input[type="file"] {
+      background: #2196f3;
+      color: white;
+    }
+
+    input[type="file"]:hover {
+      background: #1976d2;
+    }
+
+    button {
+      font-weight: 500;
+    }
+
+    #btnDeleteVideo {
+      background: #e74c3c;
+      color: white;
+    }
+
+    #btnDeleteVideo:hover {
+      background: #c0392b;
+    }
+
+    #btnClear {
+      background: #ffc107;
+      color: #2c2f3a;
+    }
+
+    #btnClear:hover {
+      background: #e0a800;
+    }
+
+    #btnToggle {
+      background: #4cd137;
+      color: #2c2f3a;
+    }
+
+    #btnToggle:hover {
+      background: #44bd32;
+    }
+
+    .mode-container {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .mode {
+      background: #353b48;
+      padding: 8px 12px;
+      border-radius: 6px;
+      border: 2px solid #718093;
+      color: #f5f6fa;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-size: 14px;
+    }
+
+    .mode:hover {
+      background: #2f3640;
+    }
+
+    .mode input[type="radio"] {
+      margin-right: 6px;
+    }
+
+    .mode:has(input[type="radio"]:checked) {
+      background: #2196f3;
+      border-color: #1976d2;
+      color: white;
+    }
+
+    .hint {
+      background: #ffc107;
+      color: #2c2f3a;
+      padding: 12px;
+      border-radius: 6px;
+      font-size: 13px;
+      margin-top: 15px;
+    }
+
+    .container {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    #violations {
+      flex: 0 0 300px;
+      max-height: 600px;
+      overflow-y: auto;
+      background: #353b48;
+      border-radius: 8px;
+      padding: 15px;
+      color: #f5f6fa;
+    }
+
+    #violations h3 {
+      text-align: center;
+      font-size: 1.2em;
+      margin-bottom: 20px;
+      border-bottom: 2px solid #718093;
+      padding-bottom: 10px;
+    }
+
+    .violation {
+      background: #2f3640;
+      border-left: 5px solid #e74c3c;
+      padding: 12px;
+      margin-bottom: 12px;
+      border-radius: 6px;
+      transition: transform 0.2s ease;
+    }
+
+    .violation:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    }
+
+    .violation img {
+      max-width: 100%;
+      border-radius: 4px;
+      margin-top: 8px;
+    }
+
+    #video-container {
+      flex: 1;
+      position: relative;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    #video {
+      display: block;
+      max-width: 100%;
+      height: auto;
+      border-radius: 8px;
+    }
+
+    #overlay {
+      position: absolute;
+      left: 0;
+      top: 0;
+    }
+
+    #log {
+      margin-top: 20px;
+      white-space: pre-wrap;
+      max-height: 200px;
+      overflow-y: auto;
+      background: #1e272e;
+      color: #00ff99;
+      padding: 15px;
+      border-radius: 8px;
+      font-family: 'Courier New', monospace;
+      font-size: 13px;
+    }
+
+    @media (max-width: 768px) {
+      .container {
+        flex-direction: column;
+      }
+
+      #violations {
+        max-height: 300px;
+      }
+
+      .toolbar-row {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .mode-container {
+        flex-direction: column;
+      }
+
+      h2 {
+        font-size: 1.8em;
+      }
+    }
+  </style>
+</head>
+<body>
+  <h2>Hệ thống Giao thông thông minh</h2>
+
+  <div class="toolbar">
+    <div class="toolbar-row">
+      <span class="toolbar-label">📁 Tải video:</span>
+      <input type="file" id="videoUpload" accept="video/*" />
+      <button id="btnDeleteVideo" type="button">🗑️ Xóa video</button>
+    </div>
+
+    <div class="toolbar-row">
+      <span class="toolbar-label">🎯 Chế độ:</span>
+      <div class="mode-container">
+        <label class="mode">
+          <input type="radio" name="mode" value="light" checked />
+          Chọn ROI đèn
+        </label>
+        <label class="mode">
+          <input type="radio" name="mode" value="stop" />
+          Chọn Stop Line
+        </label>
+        <label class="mode">
+          <input type="radio" name="mode" value="bigrect" />
+          Chọn khung lớn
+        </label>
+      </div>
+    </div>
+
+    <div class="toolbar-row">
+      <span class="toolbar-label">🎮 Điều khiển:</span>
+      <button id="btnClear" type="button">🧹 Xóa chọn</button>
+      <button id="btnToggle" type="button">⏸️ Tạm dừng</button>
+    </div>
+
+    <div class="hint">
+      💡 <strong>Hướng dẫn:</strong> Kéo chuột để vẽ hình chữ nhật (ROI đèn/khung lớn). Click 1 cái để đặt Stop Line.
+    </div>
+  </div>
+
+  <div class="container">
+    <div id="violations">
+      <h3>📋 Danh sách Vi phạm</h3>
+      <div id="violationList"></div>
+    </div>
+    <div id="video-container">
+      <img id="video" src="{{ url_for('video_feed') }}" width="{{ width }}" height="{{ height }}" />
+      <canvas id="overlay" width="{{ width }}" height="{{ height }}"></canvas>
+    </div>
+  </div>
+
+  <pre id="log"></pre>
+
+  <script src="{{ url_for('static', filename='main.js') }}"></script>
+</body>
+</html>
